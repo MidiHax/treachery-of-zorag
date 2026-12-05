@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Treachery of Zorag: an Eamon Deluxe adventure</title>
+<meta name="description" content="The Treachery of Zorag, an Eamon Deluxe text adventure by Derek C. Jeter, playable in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root {
+  --night: #0a0912;
+  --night-2: #141224;
+  --stone: #2a2638;
+  --stone-hi: #3d3852;
+  --gold: #e6b84a;
+  --gold-hi: #ffe08a;
+  --gold-lo: #8a6418;
+  --blood: #b3242b;
+  --ember: #ff8a2a;
+  --parchment: #e9dcb8;
+  --ink: #c9c1d9;
+  --dim: #8a83a0;
+  --phosphor: #9cffb0;
+  --pixel: "Press Start 2P", ui-monospace, monospace;
+  --retro: "VT323", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --epic: "Cinzel Decorative", "Cinzel", Georgia, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--night); }
+body {
+  margin: 0; color: var(--ink); font: 22px/1.35 var(--retro);
+  background:
+    radial-gradient(1px 1px at 12% 18%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 27% 8%, #fff6 50%, transparent 51%),
+    radial-gradient(1px 1px at 41% 22%, #fff9 50%, transparent 51%),
+    radial-gradient(1px 1px at 58% 12%, #fff5 50%, transparent 51%),
+    radial-gradient(1px 1px at 73% 26%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 86% 9%, #fff7 50%, transparent 51%),
+    radial-gradient(1px 1px at 93% 31%, #fff5 50%, transparent 51%),
+    radial-gradient(1px 1px at 5% 35%, #fff6 50%, transparent 51%),
+    radial-gradient(ellipse at 50% -10%, #2a1f4a 0%, transparent 60%),
+    linear-gradient(var(--night-2), var(--night) 600px);
+  background-repeat: no-repeat;
+  min-height: 100vh;
+}
+a { color: var(--gold-hi); }
+a:hover { color: #fff; }
+.wrap { width: min(1040px, 100% - 32px); margin: 0 auto; }
+
+/* ---------- header ---------- */
+header { position: relative; text-align: center; padding: 48px 0 0; overflow: hidden; }
+.kicker { font: 11px/1.6 var(--pixel); letter-spacing: .25em; color: var(--dim); text-transform: uppercase; margin: 0 0 18px; }
+h1 {
+  font: 900 clamp(34px, 6.4vw, 68px)/1.05 var(--epic); margin: 0; letter-spacing: .02em;
+  background: linear-gradient(180deg, var(--gold-hi) 0%, var(--gold) 45%, var(--gold-lo) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 3px 0 #2a1a05) drop-shadow(0 0 18px #e6b84a40);
+}
+.tagline { font: 600 clamp(15px, 2vw, 19px)/1.5 "Cinzel", Georgia, serif; color: var(--parchment); margin: 14px auto 0; max-width: 40em; }
+.title-row { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 3vw, 40px); }
+.torch { width: 40px; flex: none; image-rendering: pixelated; }
+.torch svg { display: block; width: 40px; height: 80px; }
+.torch .f2 { animation: flicker .5s steps(1) infinite; }
+.torch .f1 { animation: flicker .5s steps(1) infinite reverse; }
+@keyframes flicker { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.mountains { display: block; width: 100%; height: 90px; margin-top: 30px; }
+
+/* ---------- pixel frame ---------- */
+.frame {
+  position: relative; background: var(--stone);
+  box-shadow:
+    0 0 0 4px #000,
+    0 0 0 8px var(--gold-lo),
+    0 0 0 12px var(--gold),
+    0 0 0 16px #000,
+    0 18px 40px #0009;
+  margin: 16px;
+}
+.frame::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, #ffffff06 0 2px, transparent 2px 4px);
+}
+
+/* ---------- adventures ---------- */
+.section-title {
+  font: 13px/1.6 var(--pixel); color: var(--gold); text-transform: uppercase; letter-spacing: .2em;
+  text-align: center; margin: 40px 0 18px;
+}
+.section-title::before, .section-title::after { content: " \2666 "; color: var(--blood); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.card { padding: 22px 24px 24px; display: flex; flex-direction: column; }
+.card-head { display: flex; gap: 18px; align-items: center; }
+.emblem { flex: none; width: 96px; height: 96px; background: #0c0b16; box-shadow: 0 0 0 4px #000, 0 0 0 6px var(--stone-hi); }
+.emblem svg { display: block; width: 100%; height: 100%; }
+.card .quest-title { font: 700 26px/1.15 var(--epic); color: var(--gold-hi); margin: 0; }
+.card .meta { font: 10px/1.8 var(--pixel); color: var(--dim); margin-top: 8px; text-transform: uppercase; }
+.card p { margin: 16px 0 20px; color: var(--parchment); }
+.card .btn { margin-top: auto; align-self: flex-start; }
+
+.btn {
+  font: 12px/1 var(--pixel); text-transform: uppercase; letter-spacing: .08em; cursor: pointer;
+  color: #1a1206; background: linear-gradient(var(--gold-hi), var(--gold) 55%, #c08f2a);
+  border: 0; padding: 14px 18px 12px; position: relative;
+  box-shadow: 0 0 0 3px #000, inset -3px -3px 0 #8a6418, inset 3px 3px 0 #fff3c4;
+}
+.btn:hover { filter: brightness(1.12); }
+.btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 3px #000, inset 3px 3px 0 #8a6418; }
+.btn:focus-visible { outline: 3px solid var(--phosphor); outline-offset: 5px; }
+.btn.ghost { color: var(--ink); background: var(--stone-hi); box-shadow: 0 0 0 3px #000, inset -3px -3px 0 #1d1a29, inset 3px 3px 0 #5a5474; }
+.btn[disabled] { opacity: .45; cursor: default; filter: none; }
+
+/* ---------- the CRT ---------- */
+#stage { scroll-margin-top: 16px; }
+.crt { padding: 26px 26px 20px; background: linear-gradient(#2f2b3d, #1d1a28); border-radius: 22px; }
+.crt-glass {
+  position: relative; aspect-ratio: 8 / 5; background: #000; border-radius: 14px; overflow: hidden;
+  box-shadow: inset 0 0 0 3px #000, 0 0 0 4px #0c0b12, 0 0 40px #39ff7a14;
+}
+.crt-glass qb-program { display: block; width: 100%; height: 100%; background: #000; }
+.crt-glass::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 14px;
+  background:
+    repeating-linear-gradient(0deg, #0000 0 2px, #0000002e 2px 3px),
+    radial-gradient(ellipse at center, #0000 60%, #000a 100%);
+}
+.crt-idle {
+  position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 14px;
+  color: var(--phosphor); font: 26px/1.3 var(--retro); text-shadow: 0 0 8px #39ff7a80; padding: 24px;
+}
+.crt-idle .big { font: 14px/1.8 var(--pixel); color: var(--gold-hi); text-shadow: 0 0 10px #e6b84a80; }
+.cursor { display: inline-block; width: .6em; height: 1em; background: currentColor; vertical-align: -0.15em; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.crt-base { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 18px; }
+.plate { font: 10px/1.6 var(--pixel); color: var(--dim); letter-spacing: .15em; text-transform: uppercase; margin-right: auto; display: flex; align-items: center; gap: 10px; }
+.led { width: 10px; height: 10px; background: #3a1414; box-shadow: 0 0 0 2px #000; }
+.led.on { background: #5dff7f; box-shadow: 0 0 0 2px #000, 0 0 10px #5dff7f; }
+.status { width: 100%; min-height: 1.4em; color: var(--dim); font-size: 20px; }
+.status.err { color: #ff7a7a; }
+
+/* ---------- how to play ---------- */
+.guide { padding: 22px 26px; }
+.guide h3 { font: 700 22px/1.2 var(--epic); color: var(--gold-hi); margin: 0 0 10px; }
+.guide dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 0; }
+.guide dt { color: var(--gold); }
+.guide dd { margin: 0; color: var(--parchment); }
+.guide p { color: var(--parchment); margin: 14px 0 0; }
+kbd { font: inherit; color: var(--phosphor); }
+
+footer { margin: 48px 0 0; padding: 28px 0 40px; border-top: 4px solid #000; box-shadow: 0 -4px 0 var(--stone); text-align: center; color: var(--dim); font-size: 19px; }
+footer p { margin: 6px 0; }
+
+@media (max-width: 640px) {
+  .torch { display: none; }
+  .crt { padding: 14px; border-radius: 14px; }
+  .frame { margin: 12px 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .torch .f1, .torch .f2, .cursor { animation: none; }
+  .torch .f2 { opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="kicker">An adventure for the Eamon Deluxe fantasy gaming system</p>
+    <div class="title-row">
+      <div class="torch" aria-hidden="true" data-art="torch"></div>
+      <h1>The Treachery<br>of Zorag</h1>
+      <div class="torch" aria-hidden="true" data-art="torch"></div>
+    </div>
+    <p class="tagline">Roll an adventurer, buy a sword and some armor, and set out from the Hall of the Guild of Free Adventurers. Fortune favors the bold, and the Wall of the Fallen is long.</p>
+  </div>
+  <svg class="mountains" viewBox="0 0 320 30" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="#1a1729" d="M0 30V20h8v-4h6v-4h6v4h8v-6h6v-6h4v4h6v6h10v-4h8v-6h6v4h4v8h8v-4h10v-6h6v-4h4v6h6v6h8v4h8v-8h6v-6h6v6h4v4h10v-4h8v-6h4v6h8v8h6v-4h8v-8h6v4h4v6h10v-6h6v-4h6v8h8v4h8v-6h6v4h6v6h8v-4h6v-6h6v8h4v4h6v-6h6v6h8z"/>
+    <path fill="#100e1b" d="M0 30v-4h12v-4h10v4h14v-6h10v4h12v-2h14v6h12v-4h14v-6h10v6h16v-4h12v4h14v-6h10v4h14v2h12v-4h14v6h12v-6h10v4h14v-2h12v6h14v-4h10v4h12v-6h12v6h10z"/>
+  </svg>
+</header>
+
+<main class="wrap">
+  <h2 class="section-title">Your quest</h2>
+  <div class="cards">
+    <article class="card frame">
+      <div class="card-head">
+        <div class="emblem" aria-hidden="true" data-art="zorag"></div>
+        <div>
+          <h2 class="quest-title">The Treachery of Zorag</h2>
+          <div class="meta">An epic quest &middot; 350+ places</div>
+        </div>
+      </div>
+      <p>A second moon has risen, blood red, foretelling the return of an ancient power. Zorag, the wizard the Druids imprisoned long ago, may be free again. King Raulos is gathering the land's greatest heroes in Behlos, and the whole Guild has turned to point at you.</p>
+      <button class="btn" type="button" data-play>&#9654; Answer the call</button>
+    </article>
+  </div>
+
+  <h2 class="section-title" id="stage-title">The scrying glass</h2>
+  <section id="stage" class="crt frame" aria-labelledby="stage-title">
+    <div class="crt-glass" id="glass">
+      <div class="crt-idle" id="idle">
+        <div class="big">INSERT ADVENTURE</div>
+        <div>Press the button above to begin<span class="cursor"></span></div>
+      </div>
+    </div>
+    <div class="crt-base">
+      <div class="plate"><span class="led" id="led"></span><span id="now-playing">The Treachery of Zorag</span></div>
+      <button class="btn ghost" type="button" id="btn-full" disabled>Full screen</button>
+      <button class="btn ghost" type="button" id="btn-erase" disabled>Erase progress</button>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <h2 class="section-title">The adventurer's handbook</h2>
+  <section class="guide frame">
+    <h3>Playing</h3>
+    <dl>
+      <dt>Begin</dt><dd>Click the screen so it hears your keys. Pick a ready-made hero, or roll your own and visit the shops.</dd>
+      <dt>Move</dt><dd><kbd>N</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>W</kbd> <kbd>U</kbd> <kbd>D</kbd> <kbd>NE</kbd> <kbd>NW</kbd> <kbd>SE</kbd> <kbd>SW</kbd></dd>
+      <dt>Look</dt><dd><kbd>LOOK</kbd>, <kbd>EXAMINE</kbd> something, <kbd>INVENTORY</kbd>, <kbd>STATUS</kbd></dd>
+      <dt>Act</dt><dd><kbd>GET</kbd>, <kbd>DROP</kbd>, <kbd>OPEN</kbd>, <kbd>READ</kbd>, <kbd>WEAR</kbd>, <kbd>USE</kbd>, <kbd>GIVE</kbd>, <kbd>SAY</kbd>...</dd>
+      <dt>Fight</dt><dd><kbd>READY</kbd> a weapon, <kbd>ATTACK</kbd>, <kbd>FLEE</kbd>; spells <kbd>BLAST</kbd>, <kbd>HEAL</kbd>, <kbd>SPEED</kbd>, <kbd>POWER</kbd></dd>
+      <dt>Stuck?</dt><dd><kbd>HINTS</kbd></dd>
+      <dt>Save</dt><dd><kbd>SAVE</kbd> and <kbd>RESTORE</kbd> keep five saved games. The game also saves itself every turn.</dd>
+      <dt>Leave</dt><dd><kbd>QUIT</kbd> leaves your hero in the adventure; <kbd>QUIT HALL</kbd> brings them home.</dd>
+    </dl>
+    <p>Your heroes, their gold and your saved games are kept in this browser, so you can close the page and carry on later. <b>Erase progress</b> forgets them.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Adventure by Derek C. Jeter. Eamon was created by Donald Brown in 1980; Eamon Deluxe is by Frank Black Productions.</p>
+    <p>Runs on <a href="https://github.com/MidiHax/qbjs-plus">QBJS+</a>, a fork of <a href="https://github.com/boxgaming/qbjs">QBJS</a> that runs QBasic programs in the browser.</p>
+  </div>
+</footer>
+
+<script>
+// The engine: the public QBJS+ site, or another copy with ?engine=URL (for testing
+// a local engine, served with Access-Control-Allow-Origin: *).
+const ENGINE = new URL(new URLSearchParams(location.search).get('engine') || 'https://midihax.github.io/qbjs-plus/', location.href).href.replace(/\/?$/, '/');
+
+// The adventure's files, next to this page. START.BAS runs first.
+const COMMON = ['START.BAS', 'INTRO.BAS', 'NAME.DAT', 'ROOMS.DAT', 'ROOMS.DSC', 'ARTIFACT.DAT', 'ARTIFACT.DSC',
+  'MONSTERS.DAT', 'MONSTERS.DSC', 'EFFECT.DSC', 'HINTDIR.DAT', 'HINTS.DSC'];
+const ADVENTURE = {
+  title: 'The Treachery of Zorag', persist: 'eamon-zorag',   // persist: where heroes and saved games are kept in the browser
+  files: [...COMMON, 'MAINPGM.BAS', 'BTLVRBS.DAT', 'BUY.DAT', 'SAYKW.DAT', 'SYNONYMS.DAT', 'TRIGFX.DAT'],
+};
+
+// ---------------------------------------------------------------- pixel art
+// Each picture is rows of characters, one per pixel; '.' is empty.
+const ART = {
+  zorag: { pal: { R: '#c0262d', r: '#7a1218', m: '#d9d6c8', P: '#7b4fc0', p: '#4c2c80', g: '#6d6a80', G: '#9592a8', w: '#7dff9e', k: '#05040a', s: '#211e33' }, rows: [
+    '..rRR.........m.',
+    '.rRRRR.......mm.',
+    '.rRRRR..........',
+    '..rRR...P.......',
+    '.......PPp......',
+    '......PPPpp.....',
+    '.......Ggg......',
+    '.......gwg......',
+    '.......Ggg......',
+    '......GGggg.....',
+    '......Gggwg.....',
+    '......Ggggg.....',
+    '.....GGgggggs...',
+    '....ssGggggss...',
+    '..sssssssssssss.',
+    'ssssssssssssssss'] },
+  torch1: { pal: { y: '#ffe08a', o: '#ff8a2a', r: '#c2361b', b: '#5a3a1a', B: '#3a240f', i: '#8a8a9a' }, rows: [
+    '...y....', '..yy....', '..yoy...', '.yooy...', '.yoory..', '.roorr..', '..rrr...', '.iiiii..',
+    '..bBb...', '..bBb...', '..bBb...', '..bBb...', '..bBb...', '..bBb...', '..bBb...', '..BBB...'] },
+  torch2: { pal: { y: '#ffe08a', o: '#ff8a2a', r: '#c2361b', b: '#5a3a1a', B: '#3a240f', i: '#8a8a9a' }, rows: [
+    '....y...', '....yy..', '...yoy..', '...yooy.', '..ryooy.', '..rroor.', '...rrr..', '.iiiii..',
+    '..bBb...', '..bBb...', '..bBb...', '..bBb...', '..bBb...', '..bBb...', '..bBb...', '..BBB...'] },
+};
+function pixelSvg(name, cls) {
+  const a = ART[name], h = a.rows.length, w = a.rows[0].length;
+  let rects = '';
+  a.rows.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c !== '.') rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${a.pal[c]}"/>`;
+  }));
+  return `<svg class="${cls || ''}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" preserveAspectRatio="xMidYMid meet">${rects}</svg>`;
+}
+for (const el of document.querySelectorAll('[data-art]')) {
+  const name = el.dataset.art;
+  if (name === 'torch') {
+    el.innerHTML = `<div style="position:relative;width:40px;height:80px">` +
+      pixelSvg('torch1', 'f1').replace('<svg', '<svg style="position:absolute;inset:0"') +
+      pixelSvg('torch2', 'f2').replace('<svg', '<svg style="position:absolute;inset:0"') + `</div>`;
+  } else el.innerHTML = pixelSvg(name);
+}
+
+// ---------------------------------------------------------------- the player
+const $ = (id) => document.getElementById(id);
+const glass = $('glass'), idle = $('idle'), statusLine = $('status'), led = $('led');
+let player = null;
+
+function setStatus(text, isError) {
+  statusLine.textContent = text || '';
+  statusLine.classList.toggle('err', !!isError);
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = resolve;
+    s.onerror = () => reject(new Error('Could not load ' + src));
+    document.head.appendChild(s);
+  });
+}
+let engineReady = null;
+function loadEngine() {
+  engineReady = engineReady || Promise.all([loadScript(ENGINE + 'embed/qb-embed.js'), loadScript(ENGINE + 'util/jszip.min.js')]);
+  return engineReady;
+}
+
+// The adventure's files, fetched and packed into a zip for the player
+async function packAdventure(adv) {
+  const zip = new JSZip();
+  await Promise.all(adv.files.map(async (name) => {
+    const res = await fetch(name);
+    if (!res.ok) throw new Error(`Could not load ${name} (${res.status})`);
+    zip.file(name, await res.arrayBuffer());
+  }));
+  zip.file('qbjs.json', JSON.stringify({ main: 'START.BAS', title: adv.title }));
+  return zip.generateAsync({ type: 'uint8array' });
+}
+
+async function play() {
+  const adv = ADVENTURE;
+  for (const b of document.querySelectorAll('[data-play]')) b.disabled = true;
+  $('stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('now-playing').textContent = adv.title;
+  setStatus('Summoning the adventure...');
+  try {
+    await loadEngine();
+    const zip = await packAdventure(adv);
+    if (player) player.remove();      // ends the game already running
+    player = document.createElement('qb-program');
+    player.setAttribute('width', '100%');
+    player.setAttribute('height', '100%');
+    player.setAttribute('persist', adv.persist);   // heroes and saved games stay in this browser
+    player.setAttribute('engine', ENGINE + 'embed/player.html');
+    player.addEventListener('qb-error', (e) => {
+      if (e.detail.phase !== 'run' || !/./.test(e.detail.message)) return;
+      setStatus(`Error${e.detail.line ? ' at line ' + e.detail.line : ''}${e.detail.file ? ' of ' + e.detail.file : ''}: ${e.detail.message}`, true);
+    });
+    player.addEventListener('qb-end', (e) => {
+      led.classList.remove('on');
+      if (e.detail.reason === 'end') setStatus('The adventure has ended. Press the button above to play again.');
+    });
+    player.addEventListener('qb-start', () => led.classList.add('on'));
+    glass.appendChild(player);
+    idle.hidden = true;
+    await player.load({ src: zip, main: 'START.BAS' });
+    player.run();
+    $('btn-full').disabled = false;
+    $('btn-erase').disabled = false;
+    setStatus('Click the screen to give it your keys.');
+    const frame = player.shadowRoot && player.shadowRoot.querySelector('iframe');
+    if (frame) frame.focus();
+    history.replaceState(null, '', location.pathname + location.search + '#play');
+  } catch (err) {
+    setStatus(err.message, true);
+  } finally {
+    for (const b of document.querySelectorAll('[data-play]')) b.disabled = false;
+  }
+}
+
+for (const b of document.querySelectorAll('[data-play]')) b.addEventListener('click', () => play());
+$('btn-full').addEventListener('click', () => player && player.fullscreen());
+$('btn-erase').addEventListener('click', async () => {
+  if (!player) return;
+  if (!confirm(`Erase your heroes and saved games for ${ADVENTURE.title}? This can't be undone.`)) return;
+  player.stop();
+  await player.clearSaved();
+  play();
+});
+
+// a link ending in #play starts the adventure
+if (location.hash === '#play') play();
+</script>
+</body>
+</html>
